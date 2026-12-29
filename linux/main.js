@@ -237,7 +237,7 @@ class Win {
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 8, margin: 16 }); this.title = new Gtk.Label({ label: v.title, wrap: true, xalign: 0 }); this.title.get_style_context().add_class("title"); box.add(this.title);
     this.lines = v.lines.map(t => { const l = new Gtk.Label({ label: t, wrap: true, xalign: 0, selectable: true, can_focus: true }); this.name(l, t); box.add(l); return l; });
     this.nodes = v.items.map((it, i) => this.make(it, i)); for (const n of this.nodes) box.add(n.w);
-    const scroll = new Gtk.ScrolledWindow({ hscrollbar_policy: Gtk.PolicyType.NEVER }), view = new Gtk.Viewport(); view.add(box); view.set_focus_vadjustment(scroll.get_vadjustment()); box.set_focus_vadjustment(scroll.get_vadjustment()); scroll.add(view);
+    const scroll = new Gtk.ScrolledWindow({ hscrollbar_policy: Gtk.PolicyType.NEVER }), view = new Gtk.Viewport(); view.add(box); view.set_focus_vadjustment(scroll.get_vadjustment()); box.set_focus_vadjustment(scroll.get_vadjustment()); scroll.add(view); this.scroll = scroll;
     // Nothing has the focus while the pages change places, so nothing is read that you did not go to.
     this.quiet = true; this.win.set_focus(null); const old = this.holder.get_children(); this.holder.add(scroll); scroll.show_all(); this.holder.set_visible_child(scroll); for (const c of old) c.destroy(); this.win.set_focus(null); this.quiet = false;
     this.name(box, v.title); box.get_accessible().set_role(Atk.Role.PANEL); if (this.pageId !== v.id && this.pageId && !this.said && this.mode() === "voice") { this.speak(v.title, true); this.said = true; } this.pageId = v.id;
@@ -245,7 +245,7 @@ class Win {
     const to = v.id === "quiz" ? this.nodes[v.items.findIndex(i => i.main)].f : had >= 0 && this.nodes[had] ? this.nodes[had].f || (z && z.b) : v.id === "type" ? this.nodes[0].entry : zone && zone.list ? z.b : (this.nodes.find(n => n.f) || {}).f;
     if (to && !this.coming) to.grab_focus();
     // GTK selects all of a label's text when it is shown; nobody asked for that.
-    const labels = this.lines.concat(this.nodes.filter(n => n.t === "text").map(n => n.w)); GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { if (this.shape === shape) for (const l of labels) { try { l.select_region(0, 0); } catch (e) { /* gone */ } } return false; });
+    const labels = this.lines.concat(this.nodes.filter(n => n.t === "text").map(n => n.w)); GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { if (this.scroll === scroll && !this.closed) for (const l of labels) { try { l.select_region(0, 0); } catch (e) { /* gone */ } } return false; });
   }
   onFocus(w) {
     if (!w) return; const c = w._cell; if (c && !this.filling) { CS.landed(this.G, c.zone, c.i); }
